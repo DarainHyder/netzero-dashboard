@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetZero Progress: does a bigger forecasting model help the climate?</title>
+<!-- Template for scripts/make_dashboard.py (Phase 10). The generator replaces the DATA placeholder; do not edit the
+     generated results/dashboard/index.html by hand. No web fonts or external files: the page must work offline. -->
+<style>
+.viz-root {
+  color-scheme: light;
+  --paper: #f5f7f8; --raised: #ffffff; --rule: #d8dee2; --rule-soft: #e7ebee;
+  --ink: #15222c; --ink-2: #56636e; --ink-3: #7d8992;
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --reference: #8a8a8a;
+  --display: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --text: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --paper: #121b22; --raised: #18232c; --rule: #2c3944; --rule-soft: #222e38;
+    --ink: #e9eef1; --ink-2: #a3afb8; --ink-3: #7c8994;
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --reference: #8f8f8f;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --paper: #121b22; --raised: #18232c; --rule: #2c3944; --rule-soft: #222e38;
+  --ink: #e9eef1; --ink-2: #a3afb8; --ink-3: #7c8994;
+  --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --reference: #8f8f8f;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root { background: var(--paper); color: var(--ink); min-height: 100vh; font: 15px/1.55 var(--text);
+  -webkit-font-smoothing: antialiased; }
+.page { max-width: 1240px; margin: 0 auto; padding: 22px 32px 64px; }
+.masthead { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule); font-size: 13px; color: var(--ink-2); }
+.masthead b { font: 600 15px/1.2 var(--display); color: var(--ink); letter-spacing: .01em; }
+.layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 56px; margin-top: 36px; align-items: start; }
+
+/* ---- the answer (the one bold element) */
+.question { font: 400 17px/1.3 var(--display); color: var(--ink-2); margin: 0 0 14px; }
+.answer { font: 300 clamp(26px, 3.1vw, 38px)/1.22 var(--display); margin: 0; max-width: 24em; letter-spacing: -.005em;
+  text-wrap: pretty; }
+.answer .n { font-weight: 600; font-variant-numeric: tabular-nums; }
+.aside-line { font-size: 16px; color: var(--ink-2); max-width: 46em; margin: 18px 0 0; }
+.aside-line .n { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ---- assumptions rail */
+.rail { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; padding-right: 10px; scrollbar-width: thin; }
+.rail h2 { font: 600 16px/1.25 var(--display); margin: 0 0 2px; }
+.rail .lede { font-size: 13px; color: var(--ink-2); margin: 0 0 16px; }
+.group + .group { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--rule); }
+.field { margin: 0 0 15px; }
+.field[hidden] { display: none; }
+.field .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.field label, .field .label { font-size: 13.5px; color: var(--ink); }
+.field output { font: 600 15px/1 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.field .hint { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+.readout { font-size: 13px; color: var(--ink-2); background: var(--raised); border: 1px solid var(--rule-soft);
+  border-radius: 6px; padding: 9px 11px; margin-top: 4px; }
+.readout .n { font: 600 14px/1 var(--display); color: var(--ink); }
+
+.track { position: relative; margin-top: 8px; }
+.track .paper-mark { position: absolute; top: 15px; width: 1px; height: 6px; background: var(--ink-3); pointer-events: none; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; margin: 0; background: transparent; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 3px; border-radius: 2px;
+  background: linear-gradient(to right, var(--ink) var(--fill, 50%), var(--rule) var(--fill, 50%)); }
+input[type=range]::-moz-range-track { height: 3px; border-radius: 2px; background: var(--rule); }
+input[type=range]::-moz-range-progress { height: 3px; border-radius: 2px; background: var(--ink); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6.5px; border-radius: 50%;
+  background: var(--ink); border: 3px solid var(--paper); box-shadow: 0 0 0 1px var(--ink); }
+input[type=range]::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; background: var(--ink);
+  border: 3px solid var(--paper); box-shadow: 0 0 0 1px var(--ink); }
+input[type=range]:focus-visible { outline: none; }
+input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 1px var(--ink), 0 0 0 5px color-mix(in srgb, var(--series-1) 35%, transparent); }
+input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 1px var(--ink), 0 0 0 5px color-mix(in srgb, var(--series-1) 35%, transparent); }
+
+.seg { display: flex; margin-top: 7px; border: 1px solid var(--rule); border-radius: 7px; padding: 2px; background: var(--raised); }
+.seg label { flex: 1; position: relative; text-align: center; font-size: 13px; color: var(--ink-2); padding: 5px 4px;
+  border-radius: 5px; cursor: pointer; user-select: none; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg label:has(input:checked) { background: var(--ink); color: var(--paper); }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--series-1); outline-offset: 1px; }
+.presets { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: 12px; color: var(--ink-3); }
+.presets button { font: inherit; color: var(--ink-2); background: none; border: 0; padding: 0; cursor: pointer;
+  text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+.presets button:hover { color: var(--ink); text-decoration-color: currentColor; }
+.reset { font: 13.5px var(--text); color: var(--ink); background: none; border: 1px solid var(--rule); border-radius: 7px;
+  padding: 7px 12px; cursor: pointer; margin-top: 22px; width: 100%; }
+.reset:hover:not(:disabled) { border-color: var(--ink-2); }
+.reset:disabled { color: var(--ink-3); cursor: default; }
+:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+/* ---- chart */
+.figure { margin-top: 40px; }
+.figure-head { display: flex; justify-content: space-between; align-items: end; gap: 12px 28px; flex-wrap: wrap; margin-bottom: 8px; }
+.figure h2, .ranked h2 { font: 600 18px/1.25 var(--display); margin: 0; }
+.legend { display: grid; grid-template-columns: auto auto; gap: 3px 22px; font-size: 12.5px; color: var(--ink-2); }
+.legend .row { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: center; }
+.legend .key { color: var(--ink-3); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--ink-3); font: 12px var(--display); }
+.chart .axis-title { fill: var(--ink-2); font-size: 12.5px; }
+.chart .label { fill: var(--ink); font: 600 13px var(--display); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+.chart .mark { cursor: pointer; transition: transform .45s cubic-bezier(.3,.7,.2,1); }
+.chart .mark:focus { outline: none; }
+.chart .mark.hot > :first-child { stroke: var(--ink); }
+.chart .ring { fill: none; stroke: var(--ink); stroke-width: 1.5; transition: transform .45s cubic-bezier(.3,.7,.2,1); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .chart .mark, .chart .ring { transition: none; } }
+.tooltip { position: absolute; pointer-events: none; background: var(--raised); border: 1px solid var(--rule);
+  border-radius: 8px; padding: 9px 12px 10px; font-size: 13px; box-shadow: 0 6px 20px rgba(21,34,44,.10);
+  min-width: 220px; display: none; z-index: 2; }
+.tooltip .v { font: 600 18px/1.2 var(--display); }
+.tooltip .v small { font-weight: 400; font-size: 13px; color: var(--ink-2); }
+.tooltip .name { margin: 2px 0 4px; }
+.tooltip .row { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+/* ---- table */
+.ranked { margin-top: 44px; }
+.ranked p { font-size: 13px; color: var(--ink-2); margin: 4px 0 10px; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { padding: 7px 8px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+thead th { font: 600 12.5px var(--display); color: var(--ink-2); border-bottom: 1px solid var(--ink-2); vertical-align: bottom; }
+tbody td { border-bottom: 1px solid var(--rule-soft); }
+tbody tr:hover td { background: var(--raised); }
+th:nth-child(2), td:nth-child(2) { text-align: left; }
+td:first-child { color: var(--ink-3); }
+td svg { vertical-align: -2px; margin-right: 8px; }
+td.net { font-weight: 600; }
+td.bar { width: 130px; min-width: 130px; padding-left: 2px; }
+td.bar i { display: block; height: 6px; border-radius: 0 3px 3px 0; background: var(--ink-2); opacity: .55; }
+tr.lead td.bar i { background: var(--ink); opacity: 1; }
+
+details.method { margin-top: 40px; border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13.5px; color: var(--ink-2); max-width: 76ch; }
+details.method summary { font: 600 15px var(--display); color: var(--ink); cursor: pointer; }
+details.method p { margin: 10px 0 0; }
+details.method code { font-size: 12.5px; color: var(--ink); }
+
+@media (max-width: 900px) {
+  .page { padding: 18px 18px 48px; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 24px; }
+  .rail { position: static; order: 2; max-height: none; overflow: visible; padding-right: 0; }
+  .main { order: 1; }
+  .legend { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="page">
+  <header class="masthead">
+    <span><b>NetZero Progress</b></span>
+    <span>Day-ahead forecasts of Ontario's transmission-connected solar farms, tested on November 2025 to October 2026</span>
+  </header>
+
+  <div class="layout">
+    <aside class="rail" aria-label="Assumptions">
+      <h2>Assumptions</h2>
+      <p class="lede">Every model is scored with the same assumptions. Change one and the page recalculates.</p>
+
+      <div class="group">
+        <h2>Benefit</h2>
+        <p class="lede">CO₂ avoided because better forecasts let the grid hold less gas-fired backup.</p>
+        <div class="field"><div class="top"><label for="k">Reserve held per MW of forecast error</label><output id="k-out"></output></div>
+          <div class="track"><input type="range" id="k"><span class="paper-mark" id="k-mark"></span></div><div class="hint" id="k-hint"></div></div>
+        <div class="field"><span class="label" id="route-label">Count emissions using</span>
+          <div class="seg" role="radiogroup" aria-labelledby="route-label">
+            <label><input type="radio" name="route" value="gas_intensity">Gas plants</label>
+            <label><input type="radio" name="route" value="taf_marginal">Marginal factor</label></div></div>
+        <div class="field" id="f_gas-box"><div class="top"><label for="f_gas">Share of reserve on gas plants</label><output id="f_gas-out"></output></div>
+          <div class="track"><input type="range" id="f_gas"><span class="paper-mark" id="f_gas-mark"></span></div><div class="hint" id="f_gas-hint"></div></div>
+        <div class="field" id="gas-box"><div class="top"><label for="gas">Gas plant emissions, kg/MWh</label><output id="gas-out"></output></div>
+          <div class="track"><input type="range" id="gas"><span class="paper-mark" id="gas-mark"></span></div><div class="hint" id="gas-hint"></div></div>
+        <div class="field" id="marginal-box" hidden><div class="top"><label for="marginal">Marginal emission factor, kg/MWh</label><output id="marginal-out"></output></div>
+          <div class="track"><input type="range" id="marginal"><span class="paper-mark" id="marginal-mark"></span></div><div class="hint" id="marginal-hint"></div></div>
+        <div class="field"><div class="top"><label for="h_penalty">Extra fuel burned at half load</label><output id="h_penalty-out"></output></div>
+          <div class="track"><input type="range" id="h_penalty"><span class="paper-mark" id="h_penalty-mark"></span></div><div class="hint" id="h_penalty-hint"></div></div>
+        <div class="readout" id="readout"></div>
+      </div>
+
+      <div class="group">
+        <h2>Cost</h2>
+        <p class="lede">CO₂ from the electricity used to train and run each model.</p>
+        <div class="field"><div class="top"><label for="grid">Grid intensity, g/kWh</label><output id="grid-out"></output></div>
+          <div class="track"><input type="range" id="grid"><span class="paper-mark" id="grid-mark"></span></div>
+          <div class="presets" id="grid-presets"></div></div>
+        <div class="field"><span class="label" id="rule-label">Pretraining charged to us</span>
+          <div class="seg" role="radiogroup" aria-labelledby="rule-label">
+            <label><input type="radio" name="rule" value="full">All</label>
+            <label><input type="radio" name="rule" value="per_user_share">Our share</label>
+            <label><input type="radio" name="rule" value="zero">None</label></div>
+          <div class="hint">Foundation models only. "Our share" divides it by an estimate of how many people use the model.</div></div>
+        <div class="field"><span class="label" id="level-label">Pretraining energy estimate</span>
+          <div class="seg" role="radiogroup" aria-labelledby="level-label">
+            <label><input type="radio" name="level" value="low">Low</label>
+            <label><input type="radio" name="level" value="central">Central</label>
+            <label><input type="radio" name="level" value="high">High</label></div></div>
+      </div>
+      <button class="reset" id="reset" type="button">Use the paper's assumptions</button>
+    </aside>
+
+    <main class="main">
+      <h1 class="question">Does a bigger forecasting model do more for the climate?</h1>
+      <p class="answer" id="answer" aria-live="polite"></p>
+      <p class="aside-line" id="aside"></p>
+
+      <section class="figure" aria-labelledby="fig-title">
+        <div class="figure-head">
+          <h2 id="fig-title">Net climate benefit by model size</h2>
+          <div class="legend" id="legend"></div>
+        </div>
+        <div class="chart" id="chart"><svg id="svg" viewBox="0 0 900 430" role="img" aria-label="Scatter chart of net climate benefit against number of parameters, one mark per model. The same numbers are in the table below."></svg><div class="tooltip" id="tip"></div></div>
+      </section>
+
+      <section class="ranked" aria-labelledby="tab-title">
+        <h2 id="tab-title">All models, ranked by net benefit</h2>
+        <p>Net benefit = CO₂ avoided in a year minus the CO₂ of all computing: tuning, training, a share of pretraining, and a year of daily forecasts.</p>
+        <div class="table-wrap"><table id="table"><thead><tr><th>Rank</th><th>Model</th><th>Parameters</th><th>Error, RMSE (MW)</th><th>Avoided (t/yr)</th><th>Computing</th><th>Net (t/yr)</th><th></th></tr></thead><tbody></tbody></table></div>
+      </section>
+
+      <details class="method">
+        <summary>How the numbers are calculated</summary>
+        <p><b>Benefit.</b> The grid holds backup reserve against forecast error, sized as k × the 95th percentile of the error in daylight hours. A model that errs less needs less reserve than simply repeating yesterday's output (persistence). Each MW of reserve held for an hour burns extra gas: share on gas × extra fuel at half load × gas plant emissions, or extra fuel × Ontario's marginal emission factor (The Atmospheric Fund) on the other route.</p>
+        <p><b>Cost.</b> All energy was measured on the same Kaggle T4 GPU: tuning, one training run, one year of daily forecasts and monthly retraining. Foundation models add an estimated share of their pretraining. Energy × grid intensity gives CO₂.</p>
+        <p><b>Not shown here.</b> Reserve held in all hours, a seasonal 95th percentile, subtracting idle power and using ridge regression as the baseline change each model's reserve itself; they are in the paper's sensitivity table. Persistence (net 0 by definition) and the 7-day seasonal naive forecast (0 parameters) are in the table but not the chart. RMSE is root mean squared error. Slider ranges and their sources are in <code>config/settings.yaml</code>. Rebuild this page with <code>python tasks.py phase10</code>.</p>
+      </details>
+    </main>
+  </div>
+</div>
+</div>
+<script>
+const DATA = {"models":[{"label":"PatchTST S","family":"patchtst","group":"neural","weather":true,"n_params":13441.0,"rmse_mw":39.48528084432834,"n_seeds":3,"dq":539143.7013972574,"own_kwh":0.002699311243340273,"running_kwh":0.0012070839696159978,"pre":null,"users":null},{"label":"LightGBM M","family":"lightgbm","group":"classical","weather":true,"n_params":31000.0,"rmse_mw":39.66311581793847,"n_seeds":3,"dq":538593.6606159032,"own_kwh":0.00034576718905957716,"running_kwh":0.00021819348446121378,"pre":null,"users":null},{"label":"LightGBM L","family":"lightgbm","group":"classical","weather":true,"n_params":229723.33333333334,"rmse_mw":40.30758492213385,"n_seeds":3,"dq":530324.2577514889,"own_kwh":0.002476108933239789,"running_kwh":0.0011466877863624948,"pre":null,"users":null},{"label":"PatchTST M","family":"patchtst","group":"neural","weather":true,"n_params":111809.0,"rmse_mw":40.7699894980028,"n_seeds":3,"dq":530052.1494704259,"own_kwh":0.0033120553454464557,"running_kwh":0.0010825244951618348,"pre":null,"users":null},{"label":"LightGBM S","family":"lightgbm","group":"classical","weather":true,"n_params":1400.0,"rmse_mw":40.96693319964776,"n_seeds":3,"dq":526025.7595955199,"own_kwh":3.2097462401961435e-05,"running_kwh":2.6104194468850612e-05,"pre":null,"users":null},{"label":"Ridge","family":"ridge","group":"classical","weather":true,"n_params":38.0,"rmse_mw":42.658846410328,"n_seeds":1,"dq":519108.11791385256,"own_kwh":0.0,"running_kwh":0.0,"pre":null,"users":null},{"label":"PatchTST L","family":"patchtst","group":"neural","weather":true,"n_params":1914049.0,"rmse_mw":43.02815018217306,"n_seeds":3,"dq":516160.6316367418,"own_kwh":0.006255768606346929,"running_kwh":0.0037204408815163085,"pre":null,"users":null},{"label":"Chronos-2 small fine-tuned + weather","family":"chronos_2","group":"foundation","weather":true,"n_params":27934624.0,"rmse_mw":40.95552040405682,"n_seeds":1,"dq":513868.01417202945,"own_kwh":0.4022980962874555,"running_kwh":0.2968254187739628,"pre":{"low":8.53392,"central":28.446399999999997,"high":227.57119999999998},"users":173117.80000000002},{"label":"LSTM L","family":"lstm","group":"neural","weather":true,"n_params":2686209.0,"rmse_mw":43.9235280533622,"n_seeds":3,"dq":496164.0494569066,"own_kwh":0.0150218773519048,"running_kwh":0.004157216884469526,"pre":null,"users":null},{"label":"Chronos-2 + weather","family":"chronos_2","group":"foundation","weather":true,"n_params":119477664.0,"rmse_mw":45.83217140003665,"n_seeds":1,"dq":484172.3041016222,"own_kwh":0.0,"running_kwh":0.000983009103653226,"pre":{"low":19.827840000000002,"central":66.09279999999998,"high":528.7423999999999},"users":1096437.1},{"label":"LSTM S","family":"lstm","group":"neural","weather":true,"n_params":5585.0,"rmse_mw":45.163810682631755,"n_seeds":3,"dq":483221.7759961042,"own_kwh":0.0031287682941016546,"running_kwh":0.002606310656026829,"pre":null,"users":null},{"label":"LSTM M","family":"lstm","group":"neural","weather":true,"n_params":113473.0,"rmse_mw":45.90792926397821,"n_seeds":3,"dq":478721.16511632624,"own_kwh":0.0034968653229660532,"running_kwh":0.0018940319350050775,"pre":null,"users":null},{"label":"TimesFM 2.5 + weather","family":"timesfm","group":"foundation","weather":true,"n_params":231289280.0,"rmse_mw":48.62274594087836,"n_seeds":1,"dq":464417.1950722102,"own_kwh":0.0,"running_kwh":0.0006941988207511276,"pre":{"low":27.62496,"central":122.21952,"high":723.2716800000001},"users":194016.1},{"label":"Chronos-2 small + weather","family":"chronos_2","group":"foundation","weather":true,"n_params":27934624.0,"rmse_mw":47.4252999169713,"n_seeds":1,"dq":462652.7953324082,"own_kwh":0.0,"running_kwh":0.0002604546844813776,"pre":{"low":8.53392,"central":28.446399999999997,"high":227.57119999999998},"users":173117.80000000002},{"label":"Climatology","family":"baseline","group":"baseline","weather":false,"n_params":288.0,"rmse_mw":70.47158878369429,"n_seeds":1,"dq":248312.0149211489,"own_kwh":0.0,"running_kwh":0.0,"pre":null,"users":null},{"label":"Chronos-2 small","family":"chronos_2","group":"foundation","weather":false,"n_params":27934624.0,"rmse_mw":74.74103936292305,"n_seeds":1,"dq":183435.59798222245,"own_kwh":0.0,"running_kwh":0.00010500566827396633,"pre":{"low":8.53392,"central":28.446399999999997,"high":227.57119999999998},"users":173117.80000000002},{"label":"TimesFM 2.5","family":"timesfm","group":"foundation","weather":false,"n_params":231289280.0,"rmse_mw":76.19127666270384,"n_seeds":1,"dq":182457.42146462353,"own_kwh":0.0,"running_kwh":0.0007075876564354703,"pre":{"low":27.62496,"central":122.21952,"high":723.2716800000001},"users":194016.1},{"label":"Chronos-Bolt tiny","family":"chronos_bolt","group":"foundation","weather":false,"n_params":8652672.0,"rmse_mw":74.69843103550882,"n_seeds":1,"dq":179593.26559559113,"own_kwh":0.0,"running_kwh":7.525399200725797e-05,"pre":{"low":8.47872,"central":28.2624,"high":113.0496},"users":34641.5},{"label":"Chronos-Bolt mini","family":"chronos_bolt","group":"foundation","weather":false,"n_params":21236096.0,"rmse_mw":76.12530349727616,"n_seeds":1,"dq":170469.06058424688,"own_kwh":0.0,"running_kwh":7.847043215932437e-05,"pre":{"low":8.47872,"central":28.2624,"high":113.0496},"users":81858.5},{"label":"Chronos-2","family":"chronos_2","group":"foundation","weather":false,"n_params":119477664.0,"rmse_mw":76.82006953606627,"n_seeds":1,"dq":165638.72522941884,"own_kwh":0.0,"running_kwh":0.00021012894707911247,"pre":{"low":19.827840000000002,"central":66.09279999999998,"high":528.7423999999999},"users":1096437.1},{"label":"Chronos-Bolt small","family":"chronos_bolt","group":"foundation","weather":false,"n_params":47718016.0,"rmse_mw":76.34262854063779,"n_seeds":1,"dq":161335.51552870925,"own_kwh":0.0,"running_kwh":0.00011117408766873001,"pre":{"low":8.53392,"central":28.446399999999997,"high":113.78559999999999},"users":127881.1},{"label":"Chronos-Bolt base","family":"chronos_bolt","group":"foundation","weather":false,"n_params":205292928.0,"rmse_mw":78.71193926789358,"n_seeds":1,"dq":130092.0449722054,"own_kwh":0.0,"running_kwh":0.00022818771360543394,"pre":{"low":19.827840000000002,"central":66.09279999999998,"high":264.37119999999993},"users":62723.5},{"label":"Persistence","family":"baseline","group":"baseline","weather":false,"n_params":0.0,"rmse_mw":94.23726809980231,"n_seeds":1,"dq":0.0,"own_kwh":0.0,"running_kwh":0.0,"pre":null,"users":null},{"label":"Seasonal naive (7 d)","family":"baseline","group":"baseline","weather":false,"n_params":0.0,"rmse_mw":102.10023408495853,"n_seeds":1,"dq":-97858.69999999844,"own_kwh":0.0,"running_kwh":0.0,"pre":null,"users":null}],"central":{"route":"gas_intensity","k":1.0,"f_gas":0.5,"h_penalty":0.111,"gas":370.0,"marginal":350.0,"grid":350.0,"rule":"full","level":"central"},"years":1.0,"ranges":{"k":{"low":0.5,"central":1.0,"high":1.5},"f_gas":{"low":0.25,"central":0.5,"high":0.8},"h_penalty":{"low":0.075,"central":0.111,"high":0.25},"gas":{"low":350,"central":370,"high":490},"marginal":{"low":312,"central":350,"high":434},"grid":{"low":59,"high":484}},"grids":{"ontario_average":{"low":59,"central":81,"high":124},"ontario_marginal":{"low":312,"central":350,"high":434},"global_average":{"low":473,"central":473,"high":484},"run_location":{"low":384,"central":384,"high":473}}};
+
+// BEGIN model  (the Phase 9 formula; tests/test_dashboard.py checks it against results/phase9/scenarios_long.csv)
+function kgPerReserveMWh(s) {
+  return s.route === "gas_intensity" ? s.f_gas * s.h_penalty * s.gas : s.h_penalty * s.marginal;
+}
+function pretrainKwh(m, s) {
+  if (!m.pre || s.rule === "zero") return 0;
+  return s.rule === "full" ? m.pre[s.level] : m.pre[s.level] / m.users;
+}
+function evaluate(m, s, years) {
+  const benefit = s.k * m.dq * kgPerReserveMWh(s) / 1000 * years;
+  const cost = (m.own_kwh + pretrainKwh(m, s) + m.running_kwh * years) * s.grid / 1e6;
+  return { benefit: benefit, cost: cost, net: benefit - cost };
+}
+// END model
+
+const SLIDERS = ["k", "f_gas", "h_penalty", "gas", "marginal", "grid"];
+const DEC = { k: 2, f_gas: 2, h_penalty: 3, gas: 0, marginal: 0, grid: 0 };
+const GROUPS = { classical: ["var(--series-1)", "Classical"], neural: ["var(--series-2)", "Neural network"],
+                 foundation: ["var(--series-3)", "Foundation model"], baseline: ["var(--reference)", "Simple baseline"],
+                 shape: ["var(--ink-2)", ""] };            // legend-only: shapes drawn in neutral ink
+const FAMILY = [["ridge", "Ridge"], ["lightgbm", "LightGBM"], ["lstm", "LSTM"], ["patchtst", "PatchTST"],
+                ["chronos_bolt", "Chronos-Bolt"], ["chronos_2", "Chronos-2"], ["timesfm", "TimesFM"]];
+const SVGNS = "http://www.w3.org/2000/svg";
+const $ = (id) => document.getElementById(id);
+const W = 900, H = 430, M = { l: 64, r: 16, t: 30, b: 50 };
+
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function shapePath(family, r) {          // null = circle
+  const poly = (pts) => "M" + pts.map((p) => (p[0] * r).toFixed(2) + " " + (p[1] * r).toFixed(2)).join("L") + "Z";
+  const w = 0.4, plus = [[-w,-1.15],[w,-1.15],[w,-w],[1.15,-w],[1.15,w],[w,w],[w,1.15],[-w,1.15],[-w,w],[-1.15,w],[-1.15,-w],[-w,-w]];
+  switch (family) {
+    case "lightgbm": return poly([[-0.9,-0.9],[0.9,-0.9],[0.9,0.9],[-0.9,0.9]]);
+    case "lstm": return poly([[0,-1.2],[1.1,0.8],[-1.1,0.8]]);
+    case "chronos_bolt": return poly([[0,1.2],[1.1,-0.8],[-1.1,-0.8]]);
+    case "patchtst": return poly([[0,-1.25],[1.1,0],[0,1.25],[-1.1,0]]);
+    case "chronos_2": return poly(plus);
+    case "timesfm": return poly(plus.map((p) => [(p[0] - p[1]) * 0.7071, (p[0] + p[1]) * 0.7071]));
+    default: return null;
+  }
+}
+function drawMark(parent, m, r) {          // drawn at the origin; position it with a transform
+  const color = GROUPS[m.group][0];
+  const attrs = m.weather ? { fill: color, stroke: "var(--paper)", "stroke-width": 2 }
+                          : { fill: "var(--paper)", stroke: color, "stroke-width": 2 };
+  const d = shapePath(m.family, r);
+  return d ? el("path", Object.assign({ d: d }, attrs), parent) : el("circle", Object.assign({ r: r * 0.95 }, attrs), parent);
+}
+function swatch(m, size) {
+  const s = el("svg", { width: size, height: size, viewBox: `${-size/2} ${-size/2} ${size} ${size}`, "aria-hidden": "true" });
+  drawMark(s, m, size / 2 - 2.5);
+  return s;
+}
+
+// ---- number words a reader can say out loud
+const fmtInt = (x) => Math.round(x).toLocaleString("en-US");
+function fmtT(x) { return Math.abs(x) >= 100 ? fmtInt(x) : Math.abs(x) >= 1 ? x.toFixed(1) : x.toPrecision(2); }
+function fmtMass(t) {                      // t CO2 -> t, kg or g, whichever reads best
+  const a = Math.abs(t);
+  if (a >= 1) return fmtT(t) + " t";
+  if (a >= 1e-3) return Number((t * 1e3).toPrecision(2)).toLocaleString("en-US") + " kg";
+  if (a >= 1e-6) return Number((t * 1e6).toPrecision(2)).toLocaleString("en-US") + " g";
+  if (a >= 1e-9) return Number((t * 1e9).toPrecision(2)).toLocaleString("en-US") + " mg";
+  return a === 0 ? "0 g" : "under 1 mg";
+}
+function fmtParams(n) {
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + " M";
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + " k";
+  return String(Math.round(n));
+}
+function paramWords(n) {
+  if (n >= 1e6) return `${Math.round(n / 1e6)} million`;
+  if (n >= 1e3) return `${Math.round(n / 1e3)} thousand`;
+  return String(Math.round(n));
+}
+function times(x) { return x >= 100 ? fmtInt(Number(x.toPrecision(2))) : x.toFixed(x >= 10 ? 0 : 1); }
+function pct(x) { return (x >= 0.01 ? x.toFixed(2) : x.toPrecision(2)) + " %"; }
+function niceStep(span, n) {
+  const raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+}
+
+// ---- controls
+const state = Object.assign({}, DATA.central);
+const isCentral = () => Object.keys(DATA.central).every((k) => state[k] === DATA.central[k]);
+function fillOf(id) { const r = DATA.ranges[id]; return (state[id] - r.low) / (r.high - r.low) * 100; }
+function setControls() {
+  for (const id of SLIDERS) {
+    const r = DATA.ranges[id], s = $(id);
+    s.min = r.low; s.max = r.high; s.step = (r.high - r.low) / 200; s.value = state[id];
+    const c = id === "grid" ? DATA.grids.ontario_marginal.central : r.central;
+    const at = (c - r.low) / (r.high - r.low);            // tick at the paper's value (thumb travel is 16 px shorter)
+    $(id + "-mark").style.left = `calc(${at * 100}% + ${8 - at * 16}px)`;
+    $(id + "-mark").title = "Paper's value";
+  }
+  for (const name of ["route", "rule", "level"])
+    document.querySelectorAll(`input[name=${name}]`).forEach((i) => { i.checked = i.value === state[name]; });
+}
+function showValues() {
+  for (const id of SLIDERS) {
+    $(id + "-out").textContent = Number(state[id]).toFixed(DEC[id]);
+    $(id).style.setProperty("--fill", fillOf(id) + "%");
+    if (id !== "grid") { const r = DATA.ranges[id]; $(id + "-hint").textContent = `${r.low} to ${r.high}. The paper uses ${r.central}.`; }
+  }
+  const taf = state.route === "taf_marginal";
+  $("f_gas-box").hidden = taf; $("gas-box").hidden = taf; $("marginal-box").hidden = !taf;
+  const kg = state.k * kgPerReserveMWh(state);
+  $("readout").replaceChildren(document.createTextNode("Each MW of forecast error costs "), Object.assign(document.createElement("span"),
+    { className: "n", textContent: kg.toFixed(1) + " kg CO₂" }), document.createTextNode(" for every hour the reserve is held."));
+  $("reset").disabled = isCentral();
+}
+const presets = $("grid-presets");
+for (const [key, name] of [["ontario_average", "Ontario average"], ["ontario_marginal", "Ontario marginal (paper)"], ["global_average", "World average"]]) {
+  const b = document.createElement("button"); b.type = "button";
+  b.textContent = `${name} ${DATA.grids[key].central}`;
+  b.addEventListener("click", () => { state.grid = DATA.grids[key].central; $("grid").value = state.grid; showValues(); update(); });
+  presets.appendChild(b);
+}
+
+// ---- chart scaffolding: x fixed (log), y re-scales with the numbers
+const plotted = DATA.models.filter((m) => m.n_params > 0);
+const xMin = Math.floor(Math.log10(Math.min(...plotted.map((m) => m.n_params)))), xMax = Math.ceil(Math.log10(Math.max(...plotted.map((m) => m.n_params))));
+let yMin = 0, yMax = 1;
+const X = (n) => M.l + (Math.log10(n) - xMin) / (xMax - xMin) * (W - M.l - M.r);
+const Y = (v) => H - M.b - (v - yMin) / (yMax - yMin) * (H - M.t - M.b);
+const svg = $("svg"), axes = el("g", {}, svg), yAxisG = el("g", {}, svg), marksG = el("g", {}, svg), labelsG = el("g", {}, svg);
+for (let p = xMin; p <= xMax; p++) {
+  el("line", { x1: X(10 ** p), x2: X(10 ** p), y1: H - M.b, y2: H - M.b + 5, stroke: "var(--rule)", "stroke-width": 1 }, axes);
+  const t = el("text", { x: X(10 ** p), y: H - M.b + 21, "text-anchor": "middle" }, axes);
+  t.textContent = "10"; el("tspan", { dy: -6, "font-size": 9.5 }, t).textContent = String(p);
+}
+el("text", { class: "axis-title", x: W - M.r, y: H - 6, "text-anchor": "end" }, axes).textContent = "Parameters (log scale): bigger models to the right";
+const yTitle = el("text", { class: "axis-title", x: M.l - 52, y: 12 }, axes);
+yTitle.textContent = "Net CO₂ avoided, tonnes per year";
+function drawYAxis(values) {
+  const lo = Math.min(0, ...values), hi = Math.max(0, ...values), step = niceStep((hi - lo) * 1.1 || 1, 5);
+  yMin = Math.floor(lo / step) * step; yMax = Math.ceil(hi * 1.04 / step) * step;
+  yAxisG.replaceChildren();
+  for (let v = yMin; v <= yMax + step / 2; v += step) {
+    const zero = Math.abs(v) < step / 2;
+    el("line", { x1: M.l, x2: W - M.r, y1: Y(v), y2: Y(v), stroke: zero ? "var(--ink-2)" : "var(--rule-soft)", "stroke-width": 1 }, yAxisG);
+    el("text", { x: M.l - 10, y: Y(v) + 4, "text-anchor": "end" }, yAxisG).textContent = fmtInt(v);
+  }
+  el("text", { x: M.l + 8, y: Y(0) - 7 }, yAxisG).textContent = "0 = no better than repeating yesterday";
+}
+
+// ---- legend
+const legend = $("legend");
+function legendRow(key, items) {
+  const k = document.createElement("span"); k.className = "key"; k.textContent = key;
+  const row = document.createElement("div"); row.className = "row";
+  for (const [node, text] of items) { const s = document.createElement("span"); s.appendChild(node); s.appendChild(document.createTextNode(text)); row.appendChild(s); }
+  legend.append(k, row);
+}
+function chip(color) { const s = el("svg", { width: 12, height: 12, "aria-hidden": "true" }); el("rect", { x: 1, y: 1, width: 10, height: 10, rx: 2.5, fill: color }, s); return s; }
+legendRow("Colour", ["classical", "neural", "foundation", "baseline"].map((g) => [chip(GROUPS[g][0]), GROUPS[g][1]]));
+legendRow("Shape", FAMILY.map(([f, name]) => [swatch({ group: "shape", family: f, weather: true }, 14), name])
+  .concat([[swatch({ group: "shape", family: "ridge", weather: false }, 14), "hollow: no weather input"]]));
+
+// ---- marks (created once, moved on every update so changes glide)
+const marks = plotted.map((m, i) => {
+  const g = el("g", { class: "mark", tabindex: 0, role: "img" }, marksG);
+  drawMark(g, m, 6.5);
+  g.addEventListener("focus", () => showTip(i)); g.addEventListener("blur", hideTip);
+  return g;
+});
+const ring = el("circle", { class: "ring", r: 12 }, marksG);
+let results = [];
+const pos = (i) => [X(plotted[i].n_params), Y(results[i].net)];
+
+const tip = $("tip");
+function tipLine(cls, text) { const d = document.createElement("div"); d.className = cls; d.textContent = text; return d; }
+function showTip(i) {
+  const m = plotted[i], r = results[i];
+  const v = document.createElement("div"); v.className = "v"; v.textContent = fmtT(r.net) + " t ";
+  v.appendChild(Object.assign(document.createElement("small"), { textContent: "net per year" }));
+  tip.replaceChildren(v, tipLine("name", m.label),
+    tipLine("row", `${fmtParams(m.n_params)} parameters, error ${m.rmse_mw.toFixed(1)} MW`),
+    tipLine("row", `Avoids ${fmtT(r.benefit)} t a year, computing emits ${fmtMass(r.cost)}`));
+  tip.style.display = "block";
+  const box = svg.getBoundingClientRect(), [x, y] = pos(i), px = x * box.width / W, py = y * box.height / H;
+  tip.style.left = Math.max(0, Math.min(px + 16, box.width - tip.offsetWidth)) + "px";
+  tip.style.top = (py - tip.offsetHeight - 14 < 0 ? py + 18 : py - tip.offsetHeight - 14) + "px";
+  marks.forEach((g, j) => g.classList.toggle("hot", j === i));
+}
+function hideTip() { tip.style.display = "none"; marks.forEach((g) => g.classList.remove("hot")); }
+svg.addEventListener("pointermove", (ev) => {
+  const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  let best = -1, bd = 26 * 26;                         // nearest mark within ~26 px: the hit area is bigger than the mark
+  plotted.forEach((m, i) => { const [x, y] = pos(i), d = (x - p.x) ** 2 + (y - p.y) ** 2; if (d < bd) { bd = d; best = i; } });
+  best >= 0 ? showTip(best) : hideTip();
+});
+svg.addEventListener("pointerleave", hideTip);
+
+function placeLabels(items) {               // direct labels for the marks that matter, kept clear of every mark
+  labelsG.replaceChildren();
+  const pts = plotted.map((m, i) => pos(i)), boxes = [];
+  for (const d of items) {
+    const t = el("text", { class: "label" }, labelsG); t.textContent = d.m.label;
+    const [x, y] = [X(d.m.n_params), Y(d.r.net)], w = t.getComputedTextLength() || d.m.label.length * 7.4, h = 13;
+    const tries = [[16, -12], [-16 - w, -12], [-w / 2, -20], [16, 22], [-16 - w, 22], [-w / 2, 32]];
+    const hit = (bx, by) => bx < M.l || bx + w > W - M.r || by - h < 16 || by > H - M.b - 4
+      || pts.some(([px, py]) => px > bx - 9 && px < bx + w + 9 && py > by - h - 9 && py < by + 8)
+      || boxes.some(([ax, ay, aw]) => bx < ax + aw && bx + w > ax && by > ay - h - 4 && by - h - 4 < ay);
+    const [dx, dy] = tries.find(([tx, ty]) => !hit(x + tx, y + ty)) || tries[0];
+    boxes.push([x + dx, y + dy, w]);
+    t.setAttribute("x", x + dx); t.setAttribute("y", y + dy);
+  }
+}
+
+// ---- the answer, written out
+function span(text, cls) { const s = document.createElement("span"); if (cls) s.className = cls; s.textContent = text; return s; }
+function sentence(node, parts) { node.replaceChildren(...parts.map((p) => typeof p === "string" ? document.createTextNode(p) : p)); }
+
+function update() {
+  results = plotted.map((m) => evaluate(m, state, DATA.years));
+  drawYAxis(results.map((r) => r.net));
+  const all = DATA.models.map((m) => ({ m: m, r: evaluate(m, state, DATA.years) })).sort((a, b) => b.r.net - a.r.net);
+  const best = all[0], fm = all.find((d) => d.m.group === "foundation");
+  marks.forEach((g, i) => {
+    const [x, y] = pos(i);
+    g.style.transform = `translate(${x}px, ${y}px)`;
+    g.setAttribute("aria-label", `${plotted[i].label}: ${fmtT(results[i].net)} tonnes CO2 a year net`);
+  });
+  ring.style.transform = `translate(${X(best.m.n_params)}px, ${Y(best.r.net)}px)`;
+  placeLabels(best === fm ? [best] : [best, fm]);
+
+  const shares = all.filter((d) => d.r.benefit > 0).map((d) => d.r.cost / d.r.benefit * 100);
+  sentence($("answer"), ["No. The model that does the most for the climate is ", span(best.m.label, "n"),
+    `, with ${paramWords(best.m.n_params)} parameters. It avoids `, span(fmtT(best.r.benefit) + " t", "n"),
+    " of CO₂ a year, and all of its computing emits ", span(fmtMass(best.r.cost), "n"), "."]);
+  if (best.m.group === "foundation") $("answer").firstChild.textContent = "Yes, at these assumptions. The model that does the most for the climate is ";
+  const ratio = fm.m.n_params / best.m.n_params;
+  sentence($("aside"), best === fm ? ["The best model is a foundation model at these assumptions."] : [
+    "The best foundation model, ", fm.m.label, ", is ", span(times(ratio) + " times", "n"), " larger and avoids ",
+    span(fmtT(best.r.net - fm.r.net) + " t", "n"), " less each year. Across all models, computing is at most ",
+    span(pct(Math.max(...shares)), "n"), " of the CO₂ a model avoids, so accuracy decides the ranking."]);
+
+  const tbody = $("table").tBodies[0], top = Math.max(best.r.net, 1);
+  tbody.replaceChildren();
+  all.forEach((d, i) => {
+    const tr = document.createElement("tr"); if (i === 0) tr.className = "lead";
+    const cells = [String(i + 1), d.m.label, d.m.n_params > 0 ? fmtParams(d.m.n_params) : "0", d.m.rmse_mw.toFixed(1), fmtT(d.r.benefit), fmtMass(d.r.cost), fmtT(d.r.net)];
+    cells.forEach((c, j) => {
+      const td = document.createElement("td"); if (j === 6) td.className = "net";
+      if (j === 1) td.appendChild(swatch(d.m, 14));
+      td.appendChild(document.createTextNode(c)); tr.appendChild(td);
+    });
+    const bar = document.createElement("td"); bar.className = "bar"; bar.setAttribute("aria-hidden", "true");
+    const i_ = document.createElement("i"); i_.style.width = Math.max(0, d.r.net / top * 100) + "%"; bar.appendChild(i_); tr.appendChild(bar);
+    tbody.appendChild(tr);
+  });
+  hideTip();
+}
+
+for (const id of SLIDERS) $(id).addEventListener("input", (e) => { state[id] = Number(e.target.value); showValues(); update(); });
+for (const name of ["route", "rule", "level"])
+  document.querySelectorAll(`input[name=${name}]`).forEach((i) => i.addEventListener("change", () => { state[name] = i.value; showValues(); update(); }));
+$("reset").addEventListener("click", () => { Object.assign(state, DATA.central); setControls(); showValues(); update(); });
+setControls(); showValues(); update();
+</script>
+</body>
+</html>
