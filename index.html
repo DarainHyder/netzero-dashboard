@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NetZero Progress: does a bigger forecasting model help the climate?</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cstyle%3Ecircle%7Bfill:%2315222c%7Dpath%7Bstroke:%23f5f7f8%7D%40media %28prefers-color-scheme:dark%29%7Bcircle%7Bfill:%23e9eef1%7Dpath%7Bstroke:%23121b22%7D%7D%3C/style%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2215%22/%3E%3Cpath d=%22M4.5 20.5H10C12.6 20.5 13.2 9.5 16 9.5S19.4 20.5 22 20.5H27.5%22 fill=%22none%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 <!-- Template for scripts/make_dashboard.py (Phase 10). The generator replaces the DATA placeholder; do not edit the
      generated results/dashboard/index.html by hand. No web fonts or external files: the page must work offline. -->
 <style>
@@ -142,8 +143,11 @@ details.method code { font-size: 12.5px; color: var(--ink); }
 .story { position: relative; height: 300vh; }
 .stage { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; max-width: 1240px; margin: 0 auto;
   padding: 22px 32px 28px; }
-.stage-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--ink-3); }
+.stage-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--ink-3); }
 .stage-top b { font: 600 15px/1.2 var(--display); color: var(--ink); }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
+.brand svg { width: 26px; height: 26px; flex: none; }
+.brand .logo-line { stroke: var(--paper); }
 .steps { display: grid; flex: 0 0 auto; margin-top: 6vh; max-width: 44rem; }
 .step { grid-area: 1 / 1; margin: 0; font: 300 clamp(22px, 2.6vw, 32px)/1.28 var(--display);
   opacity: 0; transform: translateY(8px); transition: opacity .5s ease, transform .5s ease; text-wrap: pretty; }
@@ -197,7 +201,7 @@ details.method code { font-size: 12.5px; color: var(--ink); }
 <div class="viz-root">
 <section class="story" id="story" aria-label="One week of solar output and two forecasts">
   <div class="stage">
-    <div class="stage-top"><b>NetZero Progress</b><span>Ontario solar forecasting and its climate cost</span></div>
+    <div class="stage-top"><a class="brand" href="#" aria-label="NetZero Progress, back to top"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="currentColor"/><path class="logo-line" d="M4.5 20.5H10C12.6 20.5 13.2 9.5 16 9.5S19.4 20.5 22 20.5H27.5" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>NetZero Progress</b></a><span>Ontario solar forecasting and its climate cost</span></div>
     <div class="steps" id="steps">
       <p class="step on" id="step-0"></p>
       <p class="step" id="step-1"></p>
